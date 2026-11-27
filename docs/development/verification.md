@@ -38,6 +38,11 @@ lässt die Nextcloud-Datei und alle Freigaben unverändert.
 - Am 27. November wurde dieser Fehler gezielt reproduziert. Nach
   Invalidierung des Composer-Menücaches bei geänderter Zugriffsfreigabe
   bestanden beide fokussierten QUnit-Fälle für die Kategorie-Beschränkung.
+- Review-Branch: **294 Backend-, 39 Chromium-System- und 68 QUnit-Tests**,
+  jeweils ohne Fehler. Lint, Typen, RuboCop, OpenSpec strikt (zehn Changes),
+  Whitespace, Paketprüfung und Asset-Build bestanden. Der erste
+  Wrapper-Lauf erreichte während Backend-RSpec sein Zeitlimit; die drei
+  Laufzeitsuiten wurden danach vollständig separat ausgeführt.
 - Details zur Szenarioabdeckung stehen in der [Abnahmematrix](acceptance-matrix.md).
   Die englische [technische Referenz](../review/technical-reference.md)
   beschreibt den Stand des veröffentlichten Branches.

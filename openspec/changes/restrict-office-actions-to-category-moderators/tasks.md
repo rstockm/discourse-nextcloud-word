@@ -8,7 +8,7 @@
 ## 2. Composer und Cloud-Transfers
 
 - [x] 2.1 Vorlagen, Upload-ID-Transfer und Multipart-Transfer serverseitig absichern. Request-Specs belegen berechtigte Aufrufe durch Kategorie-Mods und globale Admins, Ablehnung vor Nextcloud-Zugriff, unveränderten Upload-Besitzschutz, Zielbindung und neu geprüfte Rechte bei Retry. Kontext und Kompatibilität im Serververtrag dokumentieren.
-- [ ] 2.2 Vorlagenmenü und Drag-&-Drop-Zielwahl an den bestätigten Composer-Kontext binden. QUnit belegt fehlenden Cloud-Zugang vor Veröffentlichung, normalen Forum-Upload, berechtigte Aktion im bestehenden Thema sowie keine falsche Einfügung nach Kontextwechsel oder serverseitiger Ablehnung.
+- [x] 2.2 Vorlagenmenü und Drag-&-Drop-Zielwahl an den bestätigten Composer-Kontext binden. QUnit belegt fehlenden Cloud-Zugang vor Veröffentlichung, normalen Forum-Upload, berechtigte Aktion im bestehenden Thema sowie keine falsche Einfügung nach Kontextwechsel oder serverseitiger Ablehnung.
 
 ## 3. Veröffentlichte Beiträge
 
@@ -17,4 +17,4 @@
 
 ## 4. Integrierte Verifikation
 
-- [ ] 4.1 Strikte OpenSpec-Validierung und `bash script/check` ausführen. Ergebnisse und nicht ausführbare Prüfungen in der Projekt-Prüfmatrix festhalten.
+- [x] 4.1 Strikte OpenSpec-Validierung und `bash script/check` ausführen. Ergebnisse und nicht ausführbare Prüfungen in der Projekt-Prüfmatrix festhalten.

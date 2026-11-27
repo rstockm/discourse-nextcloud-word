@@ -1,6 +1,11 @@
 # Abnahmematrix gegen die vier Specs
 
-Stand: 2026-11-12. Jede Zeile nennt das Szenario aus dem Change und den
+Die nachfolgenden Tabellen dokumentieren die ursprünglichen Nachweise ab
+2026-11-12. Der Review-Branch bestand zusätzlich **294 Backend-, 39 Chromium-
+und 68 QUnit-Tests**, einschließlich des zuvor offenen Composer-Menüfalls
+bei aktiver Kategorie-Beschränkung. Weitere Details: [Verifikation](verification.md).
+
+Jede Zeile nennt das Szenario aus dem Change und den
 Nachweis, der es lokal belegt. „Stub" bedeutet: Nextcloud antwortet über
 gestubbte WebDAV-/OCS-Antworten (WebMock), kein echter Server.
 

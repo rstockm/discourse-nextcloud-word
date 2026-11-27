@@ -305,15 +305,13 @@ and Redis, and Playwright Chromium is in the [local test guide](../development/l
 | System (Chromium) | [Composer/dialogs](../../spec/system/office_document_spec.rb), [promotion](../../spec/system/office_promotion_spec.rb), [import](../../spec/system/office_end_collaboration_spec.rb), [link cards](../../spec/system/office_onebox_card_spec.rb) and [category setting](../../spec/system/office_category_moderation_setting_spec.rb) |
 | QUnit | [`test/javascripts/`](../../test/javascripts/): filename and link-card helpers, both editors' upload/reference integration, form submissions, cancellation, recovery, draft switching and category restriction |
 
-**Recorded local results.** The earlier 23 November full check for
-non-destructive import passed, before the category-policy changes. The
-latest recorded full working-tree run passed **298 backend and 43 system
-examples**; **67 of 68 QUnit tests passed**. The failing test expected the
-template action to appear when opening the restricted reply Composer's
-toolbar immediately. The later `--fast` run passed. System totals are for
-the repository wrapper, which also discovers the separate ToDo Inbox spec
-when present. See the [verification history](../development/verification.md)
-for the dated evidence. No fresh end-to-end pass is claimed here.
+**Review-branch results.** On the pinned Core, **294 backend examples, 39
+Chromium system examples and 68 QUnit tests** passed, including the
+restricted-reply Composer regression. Lint, types, RuboCop, strict OpenSpec
+validation, the runtime package and the plugin asset build passed. The
+first wrapper run reached its time limit during backend RSpec; the three
+suites were then completed separately. See the
+[verification history](../development/verification.md) for the scope.
 
 **GitHub CI.** The [repository workflow](../../.github/workflows/discourse-plugin.yml)
 calls Discourse's official reusable `discourse-plugin.yml@v1` for pull
