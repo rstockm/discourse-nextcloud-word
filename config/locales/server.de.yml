@@ -1,13 +1,19 @@
 de:
   site_settings:
     nextcloud_office_enabled: "Nextcloud-Office-Integration aktivieren. Vor der Aktivierung die Serververbindung konfigurieren."
+    nextcloud_office_category_moderators_only: "Office-Cloud-Aktionen auf globale Admins und Moderatoren der jeweiligen Kategorie beschränken. Setzt bei Aktivierung {{setting:enable_category_group_moderation}} voraus. Cloud-Aktionen sind erst in veröffentlichten Themen möglich; normale Discourse-Anhänge bleiben verfügbar."
     nextcloud_office_base_url: "HTTPS-Basis-URL der Nextcloud, zum Beispiel https://cloud.example.com. Ohne Pfad, Query oder Zugangsdaten."
     nextcloud_office_username: "Nextcloud-Servicekonto, mit dem das Plugin Dateien und Shares anlegt."
     nextcloud_office_app_password: "App-Passwort des Nextcloud-Servicekontos. Wird nur serverseitig gespeichert und genutzt; eine Rotation macht den alten Wert sofort ungültig."
     nextcloud_office_folder: "Zielordner für erzeugte Dokumente, relativ zu den Dateien des Servicekontos (zum Beispiel: Community/Discourse)."
     nextcloud_office_max_file_size_mb: "Größte Office-Datei, die das Plugin in Megabyte annimmt. Das wirksame Limit überschreitet nie die maximale Anhangsgröße der Instanz."
   nextcloud_office:
+    promotion:
+      restore_edit_reason: "Office-Anhang aus Nextcloud zurückgeholt"
+      edit_reason: "Office-Anhang nach Nextcloud überführt"
     errors:
+      category_group_moderation_required: "Aktiviere zuerst die Kategorie-Gruppenmoderation in Discourse."
+      cloud_action_not_allowed: "Für dieses Ziel ist keine Office-Cloud-Aktion erlaubt. Sie ist in veröffentlichten Themen für globale Admins und zuständige Kategorie-Moderatoren mit den nötigen Beitragsrechten verfügbar."
       not_logged_in: "Zum Erstellen oder Abfragen von Office-Dokumenten ist eine Anmeldung nötig."
       account_inactive: "Dieses Konto darf die Office-Integration nicht nutzen. Bitte an die Administration wenden."
       session_required: "Diese Anfrage muss aus einer angemeldeten Browser-Sitzung kommen, nicht über einen API-Schlüssel."
@@ -15,6 +21,14 @@ de:
       operation_not_found: "Zu diesem Schlüssel wurde kein Office-Vorgang gefunden."
       csrf_failed: "Das Sicherheitstoken fehlt oder ist abgelaufen. Seite neu laden und erneut versuchen."
       invalid_parameters: "Die Anfrage enthält ungültige Parameter."
+      upload_not_available: "Dieser Anhang ist für die Übertragung nicht verfügbar."
+      promotion_not_available: "Dieser Beitragsanhang kann nicht nach Nextcloud überführt werden."
+      promotion_conflict: "Dieser Anhang wird bereits durch eine andere Anfrage überführt. Prüfe das vorhandene Ergebnis, statt eine neue Kopie zu starten."
+      post_changed: "Der Beitrag wurde während der Kopiervorbereitung geändert. Der ursprüngliche Anhang bleibt unverändert; Beitrag neu öffnen und denselben Anhang erneut versuchen."
+      collaboration_not_available: "Dieser Nextcloud-Link kann nicht übernommen werden."
+      share_download_unavailable: "Der Link konnte nicht öffentlich heruntergeladen werden. Prüfe, ob ein Passwort erforderlich oder der Download deaktiviert ist."
+      collaboration_conflict: "Die Kollaboration hat einen ungeklärten Konflikt. Vor einem neuen Versuch die Administration informieren."
+      restore_failed: "Die aktuelle Nextcloud-Fassung konnte nicht als Discourse-Anhang gespeichert werden."
       invalid_file_name: "Der Dateiname ist ungültig."
       invalid_operation_key: "Der Vorgangsschlüssel ist ungültig."
       unsupported_file_type: "Dieser Dateityp wird nicht unterstützt."

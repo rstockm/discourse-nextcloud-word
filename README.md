@@ -6,25 +6,36 @@ erstellt und hochgeladene Office-Dateien in bearbeitbare Nextcloud-Links
 
 Status: **Entwicklungs-MVP**. Erstellen, Hochladen, Wiederanlauf und
 Fehlerbehandlung sind lokal gegen synthetische Nextcloud-Antworten und in
-Chromium getestet. Ein Abnahmelauf gegen eine echte Nextcloud-/Collabora-Instanz
-steht noch aus. Der alte Theme-/PHP-Weg ist noch im Repository, aber nicht mehr
-der Zielpfad (siehe [Legacy](#legacy-theme-und-php)).
+Chromium und auf einer Testinstanz geprüft. Der frühere Theme-/PHP-Weg wurde
+aus dem Repository entfernt; die dokumentierten Einschränkungen bleiben bestehen.
 
 ## Funktionen
+
+Englische Review-Unterlagen: [Funktionsleitfaden mit Klickstrecken](docs/review/functional-guide.md)
+und [technische Referenz](docs/review/technical-reference.md).
 
 - Word-, Excel- und PowerPoint-Vorlage direkt im Composer erstellen
   (Plugin-Menü im Toolbar-Popup), Dateiname wird aus Thementitel und Datum
   vorgeschlagen.
 - Optionales Passwort für den Nextcloud-Share.
 - Hochladen von `.docx`, `.xlsx`, `.pptx`, `.odt`, `.ods` und `.odp` direkt aus
-  dem Composer; die Bytes gehen an Nextcloud, das Dokument wird durch einen
-  bearbeitbaren Share-Link ersetzt. Es entsteht kein Discourse-Anhang.
+  dem Composer. Die Datei wird zunächst **normal** als Discourse-Anhang
+  hochgeladen und eingefügt; erst danach fragt ein Dialog „Im Forum behalten“
+  oder „In Nextcloud gemeinsam bearbeiten“. Ohne ausdrückliche Bestätigung
+  wird nichts nach Nextcloud übertragen. Bei Nextcloud-Auswahl wird nur die
+  eigene neue Anhangsreferenz durch die bearbeitbare URL ersetzt; Abbruch oder
+  Fehler lassen den Anhang unverändert.
+- Mehrere Office-Dateien werden nacheinander in einer begrenzten Warteschlange
+  angeboten (maximal 32 pro Sitzung). Fertige Kopien bleiben über „Office-Uploads
+  prüfen“ erreichbar, auch wenn der Entwurf gewechselt oder die Referenz entfernt
+  wurde.
 - Ergebnis-Link wird über die native Editor-API eingefügt und bleibt bei einem
   Entwurfswechsel außerhalb des Editors über „Letztes Office-Dokument öffnen“
   erreichbar.
 - Sicherheit: nur Browser-Sitzung mit CSRF (keine API-Keys), begrenzter
   Nextcloud-Transport, kollisionsfreie Zielpfade ohne Überschreiben,
   Paketprüfung der Office-Dateien, Journal mit idempotenten Wiederholungen.
+  Die Discourse-Quelldatei wird weder gelöscht noch mit Nextcloud synchronisiert.
 
 Phase 1 bleibt bewusst so: Der Share ist öffentlich bearbeitbar. Discourse-
 Themen- und Gruppenrechte schützen ihn **nicht**, es gibt keine automatische
@@ -33,8 +44,8 @@ Discourse-Rechten wäre Phase 2.
 
 ## Voraussetzungen
 
-- Discourse aus der geprüften Baseline (`2026.11.0-latest`-Reihe, Core-SHA
-  `adf7244270b88a5485b32c7e815217e35c68b4e4`).
+- Discourse ab `2026.10.0`; Ziel-Testbaseline ist der Cloudron-Core-SHA
+  `05445c3bf999c5502ccbe1e13539a15e88d9c9a9`.
 - Nextcloud mit aktivem Collabora-Anschluss (Nextcloud Office).
 - Ein Nextcloud-Dienstkonto mit App-Passwort und Schreibrecht auf den Zielordner.
 - HTTPS für Discourse und Nextcloud; Nextcloud muss vom Discourse-Server aus
@@ -44,7 +55,9 @@ Discourse-Rechten wäre Phase 2.
 
 ## Installation
 
-1. Als Admin unter **Admin → Plugins** das Repository per Git-URL installieren.
+1. Plugin über den zur Installation passenden Server-/Cloudron-Weg einrichten
+   (siehe [Betrieb](docs/development/operations.md)); ein Git-Installationsdialog
+   im Discourse-Adminbereich wird nicht vorausgesetzt.
 2. Plugin aktivieren und in den Einstellungen konfigurieren:
 
    | Setting | Bedeutung |
@@ -72,7 +85,9 @@ Betrieb, Cutover und Rollback: [docs/development/operations.md](docs/development
 1. Composer öffnen, im Toolbar-Popup „Word-Dokument erstellen“ (oder Excel/
    PowerPoint) wählen.
 2. Dateiname prüfen und optional ein Share-Passwort setzen.
-3. „Dokument erstellen“ – der Nextcloud-Link erscheint im Beitrag.
+3. „Dokument erstellen“ – die Nextcloud-URL erscheint ohne Beschreibung in
+   einem eigenen Absatz. Discourse kann daraus eine native Onebox-Vorschau
+   erzeugen, sofern Nextcloud passende öffentlich erreichbare Metadaten liefert.
 
 Wird die Bestätigung nicht empfangen (z. B. Timeout), zeigt der Dialog das an.
 Erneut senden setzt **denselben** Vorgang fort; kein neues Dokument, kein
@@ -81,9 +96,65 @@ zweiter Share.
 ### Bestehende Datei
 
 Eine Office-Datei in den Composer ziehen oder über den Anhangs-Button wählen.
-Bei aktiviertem Plugin übernimmt das Plugin die Übertragung für die sechs
-Formate; schlägt sie fehl, erscheint eine Fehlermeldung statt eines
-Discourse-Uploads.
+Die Datei wird zuerst normal als Discourse-Anhang hochgeladen und eingefügt.
+Danach fragt der Dialog nach dem Speicherziel:
+
+- **Im Forum behalten** (Standard) oder Schließen/Escape: Der Anhang bleibt
+  unverändert, es findet kein Nextcloud-Aufruf statt.
+- **In Nextcloud gemeinsam bearbeiten**: Nach ausdrücklicher Bestätigung wird
+  der Anhang übertragen, der Inhalt geprüft und genau die neue Anhangsreferenz
+  durch die bearbeitbare URL ersetzt. Schlägt etwas fehl, bleibt der Anhang
+  stehen; eine Wiederholung verwendet denselben Vorgang.
+
+Der Hinweis im Dialog gilt auch für private Themen und persönliche Nachrichten:
+Der Nextcloud-Link ist öffentlich bearbeitbar und übernimmt keine
+Discourse-Rechte. Andere Dateitypen und andere Anhänge bleiben unberührt.
+Fertige Kopien und offene Zielwahlen findest du im Toolbar-Popup unter
+„Office-Uploads prüfen“ (nur für die aktuelle Browsersitzung).
+
+Die Discourse-Quelldatei wird nicht gelöscht und nicht mit Nextcloud
+synchronisiert; Discourse kann sie später nach eigenen Regeln bereinigen.
+
+### Bereits veröffentlichter Beitrag
+
+Beitragsautor und Staff (mit Bearbeitungsrecht) finden im „…“-Menü des
+Beitrags „gemeinsam online bearbeiten“. Die Aktion erscheint nur, wenn der
+Beitrag tatsächlich mindestens einen Office-Anhang enthält. Sie listet die
+Office-Anhänge des Beitrags; jede Fundstelle ist einzeln auswählbar. Nach
+Bestätigung wird der Inhalt geprüft, die Kopie freigegeben und **nur die
+ausgewählte Referenz** durch die alleinstehende URL ersetzt. Andere Vorkommen,
+benachbarter Text und andere Beiträge bleiben unverändert.
+
+Wurde der Beitrag zwischenzeitlich geändert, bricht die Ersetzung mit einem
+verständlichen Hinweis ab. Die Originaldatei und eine bereits erzeugte Kopie
+bleiben erhalten; nach erneutem Öffnen kann derselbe Anhang ohne neue Kopie
+überführt werden. Die Discourse-Quelldatei wird auch hier nicht gelöscht.
+
+### Nextcloud-Fassung als Anhang übernehmen
+
+Im „…“-Menü steht „Als Discourse-Anhang übernehmen“ als Icon mit Tooltip. Das
+gilt für überführte Anhänge **und** für Dokumente, die direkt aus einer Vorlage
+erzeugt wurden. Die Aktion lädt die Fassung, die der Link öffentlich freigibt,
+prüft sie und ersetzt den ausgewählten Link durch einen normalen
+Discourse-Anhang. **Die Nextcloud-Datei und ihre Freigaben bleiben unverändert.**
+Geschützte Freigaben oder Freigaben ohne Download lassen sich so nicht
+übernehmen; der Dialog weist vor der Bestätigung darauf hin. Ein
+zwischenzeitlich geänderter Beitrag wird nicht überschrieben. Der Anhang ist
+eine eigenständige Kopie ohne Synchronisation und kann erneut „gemeinsam online
+bearbeitet“ werden.
+
+Beide Beitragsaktionen erscheinen wie die übrigen Aktionen nur als Icon; die
+Beschriftung steht im Tooltip und im zugänglichen Namen.
+
+### Texte anpassen
+
+Alle Overlay-Texte (Dialogtitel, Hinweise, Tooltips, dort angezeigte
+Fehlermeldungen) lassen sich mit dem normalen Discourse-Mechanismus pro
+Sprache überschreiben: **Admin → Anpassen → Text**, Suche nach
+`nextcloud_office`. Die Schlüssel erscheinen dort als
+`js.nextcloud_office.…` (z. B. `js.nextcloud_office.public_link` oder
+`js.nextcloud_office.errors.post_changed`) und können je Locale bearbeitet
+oder zurückgesetzt werden. Es gibt dafür keine eigenen Plugin-Settings.
 
 ## Prüfen
 
@@ -98,13 +169,8 @@ Was die Checks belegen und was nicht: [docs/development/verification.md](docs/de
 
 ## Legacy: Theme und PHP
 
-`javascripts/`, `common/`, `locales/`, `about.json`, `settings.yml` (Theme) und
-`create-office-file.php` stammen aus der alten Theme-Component mit PHP-
-Middleware. Sie sind nicht Teil des Plugins (`plugin.rb` lädt nur
-`lib/discourse_nextcloud_office`). Der alte Weg mit Browser-API-Key und
-PHP-Zwischenserver ist unsicher und soll erst entfernt werden, wenn das Plugin
-die Abnahme gegen die echte Instanz bestanden hat. Bis dahin nicht mehr
-aktualisieren und in Discourse nicht mehr neu installieren.
+Die frühere Theme-Component und die PHP-Middleware wurden aus dem Repository
+entfernt. Bestehende Installationen werden dadurch nicht automatisch verändert.
 
 ## Support & Lizenz
 

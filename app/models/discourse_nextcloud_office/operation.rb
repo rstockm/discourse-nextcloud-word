@@ -28,20 +28,18 @@ module ::DiscourseNextcloudOffice
       operation
     end
 
-    def self.fingerprint(payload, digest:)
-      content =
-        JSON.generate(
-          [
-            payload.file_name,
-            payload.file_type,
-            digest,
-            payload.respond_to?(:share_password) ? payload.share_password : nil,
-          ],
-        )
+    def self.fingerprint(payload, digest:, target: nil)
+      fields = [
+        payload.file_name,
+        payload.file_type,
+        digest,
+        payload.respond_to?(:share_password) ? payload.share_password : nil,
+      ]
+      fields << target if target
       OpenSSL::HMAC.hexdigest(
         "SHA256",
         Rails.application.key_generator.generate_key("discourse-nextcloud-office/fingerprint", 32),
-        content,
+        JSON.generate(fields),
       )
     end
 

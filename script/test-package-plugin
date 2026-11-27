@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+bash script/package-plugin
+python3 - <<'PY'
+from pathlib import Path
+import re
+import tarfile
+
+version = re.search(r"^# version: (.+)$", Path("plugin.rb").read_text(), re.M).group(1)
+path = Path("dist") / f"discourse-nextcloud-office-{version}.tar.gz"
+with tarfile.open(path) as archive:
+    files = {member.name: member for member in archive.getmembers() if member.isfile()}
+    required = ["plugin.rb", "LICENSE", "config/settings.yml"]
+    required += [f"templates/template.{format}" for format in ("docx", "xlsx", "pptx")]
+    for name in required:
+        assert name in files, f"Missing runtime file: {name}"
+        assert archive.extractfile(name).read() == Path(name).read_bytes(), name
+    for name in files:
+        assert not any("xattr" in key for key in files[name].pax_headers), name
+        assert not name.startswith(("/", ".local/", "spec/", "javascripts/", "common/")), name
+        assert ".." not in Path(name).parts, name
+        assert name in {"plugin.rb", "LICENSE"} or Path(name).parts[0] in {
+            "lib", "app", "config", "assets", "db", "templates"
+        }, name
+print("Runtime package verified, including all three templates; no legacy or local files.")
+PY

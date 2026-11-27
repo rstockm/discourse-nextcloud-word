@@ -30,6 +30,11 @@ weder in Logs noch in öffentlichen Settings, Dumps oder unberechtigten Statusan
 - **THEN** erhält der Nutzer nur sicheren Fehlercode, lokalisierten Text und Korrelationskennung
 - **AND** enthalten Rails-/Proxy-/Job-/Browser-Diagnosen keine sensiblen Nutzdaten
 
+#### Scenario: Direkter Editor-Link und Share-Passwort
+- **WHEN** ein öffentlicher Office-Einstieg aus einem geprüften Share erzeugt oder ein geschützter Share geöffnet wird
+- **THEN** enthält der dauerhafte Link weder das Share-Passwort noch Nextcloud-Dienstkonto-Zugangsdaten oder kurzlebige WOPI-/Editor-Tokens
+- **AND** verbleibt die Passwortprüfung bei Nextcloud, ohne automatische Dienstkonto-Anmeldung für Gäste
+
 #### Scenario: Fremdes Operationsergebnis
 - **WHEN** ein anderer Nutzer eine Operation abfragt
 - **THEN** erhält er weder Share-Link noch Vorgangsdetails
@@ -69,3 +74,9 @@ Verbindung mit geprüfter TLS-Verbindung und begrenzten Antworten beschränkt bl
 #### Scenario: Manipulierte URL oder Redirect
 - **WHEN** ein Request eine Download-URL enthält oder Nextcloud auf einen anderen Host umleitet
 - **THEN** erfolgt kein solcher Abruf und keine Weitergabe von Zugangsdaten
+
+#### Scenario: Öffnungslink aus kanonischer Share-URL ableiten
+- **WHEN** das Plugin einen direkten Office-Link erzeugt
+- **THEN** werden zuerst kanonischer Share-Pfad, Token und konfigurierter HTTPS-Origin vollständig geprüft
+- **AND** entsteht danach ausschließlich der feste Nextcloud-Office-Pfad mit korrekt kodiertem Token
+- **AND** werden weder beliebige Upstream-Queries akzeptiert noch vom Nutzer übergebene Redirect-Ziele übernommen

@@ -6,6 +6,8 @@ Regeln und Nachweise, ersetzt aber keine Tests und keine CI-Gates.
 ## Orientierung
 
 - [Discourse-Standards](discourse-standards.md): verbindliche Vorgaben für neue Arbeit.
+- [Offizielle Discourse-Skills](discourse-skills.md): Auswahl, Laden in OpenCode,
+  Ziel-Core-Grenzen, Herkunft und Pflege.
 - [Quellenregister](upstream-sources.md): geprüfter offizieller Stand und Aktualisierung.
 - [Verifikation](verification.md): verfügbare Checks, Lücken und zukünftige Abnahme.
 - [Serververtrag](server-contract.md): Endpoints, Settings, Auth- und Fehlerformat.
@@ -28,14 +30,20 @@ Das Plugin (`discourse-nextcloud-office`) ersetzt die alte Theme-Component plus
 PHP-Middleware. Es bietet Vorlagenerstellung, optionales Share-Passwort und die
 einmalige Übertragung von sechs Office-Formaten aus dem Composer. Kein
 dauerhafter Dateiabgleich und keine Bindung der Shares an Discourse-Gruppen-/
-Topic-Rechte (Phase 2). Zielversionen von Discourse/Nextcloud/Collabora sind in
-[operations.md](operations.md) festgehalten; ein Abnahmelauf gegen eine echte
-Instanz fehlt noch.
+Topic-Rechte (Phase 2). Zielversionen von Discourse/Nextcloud/Collabora und
+bisherige Abnahmen auf der Testinstanz stehen in [operations.md](operations.md)
+und [verification.md](verification.md); die dort genannten offenen Grenzen
+bleiben bestehen und sind keine vollständige Produktionsfreigabe.
 
-Der Legacy-Code (`javascripts/`, `common/`, `locales/`, `settings.yml`,
-`about.json`, `create-office-file.php`) liegt noch im Repository, ist aber nicht
-mehr Teil des Ladepfads und wird nicht mehr aktualisiert. Entfernung erst nach
-Freigabe (Aufgabe 6.3).
+Der Legacy-Code der früheren Theme-Component und PHP-Middleware wurde auf
+Nutzerwunsch aus dem Repository entfernt. Bestehende Installationen bleiben
+davon unberührt.
+
+Für Plugin-Reviews sind `plugin.rb`, `app/`, `assets/`, `config/`, `db/`,
+`lib/`, `templates/`, `spec/` und `test/javascripts/` maßgeblich. Das Plugin
+ist lokal gegen Core `05445c3bf999c5502ccbe1e13539a15e88d9c9a9` getestet;
+spätere Core-Versionen sind nicht automatisch abgedeckt. Der offizielle
+Plugin-CI-Workflow ist angelegt, aber noch nicht auf GitHub ausgeführt.
 
 ## Arbeitsablauf
 
@@ -72,8 +80,8 @@ sind bei CLI-Ausführung auf den obigen exakt versionierten Aufruf abzubilden.
 Lokale, isolierte Testumgebung: [local-tests.md](local-tests.md).
 Gesamteinstieg für alle Checks: `bash script/check` (siehe
 [verification.md](verification.md)); `--fast` überspringt Datenbank und Browser.
-Ein Abnahmelauf gegen eine echte Testinstanz ist in [operations.md](operations.md)
-beschrieben und weiterhin offen.
+Die bisherige Abnahme auf der Testinstanz ist in [operations.md](operations.md)
+beschrieben; nicht geprüfte Szenarien bleiben in der Prüfmatrix offen.
 
 Nie Produktionszugänge oder echte Dokumente als Fixtures verwenden. Ein Betrieb
 auf einer Testinstanz nur mit synthetischen Dokumenten und ausdrücklich
@@ -82,5 +90,5 @@ freigegebenen Zugängen.
 Die im alten Theme-/PHP-Weg bekannten Risiken (Überschreiben gleicher Pfade,
 öffentlicher Browser-Key, Passwortdaten im Share-Fehlerlog, permissive
 MIME-Prüfung, Uploadfehler-Fallback, Entwurfswechsel während asynchroner
-Übertragung) adressiert das Plugin. Der Legacy-Code selbst ist unverändert und
-wird nicht mehr gepflegt; die alte `MIDDLEWARE.md` beschreibt diesen Altweg.
+Übertragung) adressiert das Plugin. Der nicht mehr gepflegte Legacy-Code und
+seine Middleware-Dokumentation wurden auf Nutzerwunsch entfernt.

@@ -1,10 +1,81 @@
 # Offizielle Quellen und geprüfter Stand
 
-Zuletzt geprüft: **2026-10-28**. Dieses Register belegt die Einrichtung,
-nicht eine dauerhaft garantierte Aktualität. Zielversionen des betriebenen
-Discourse/Nextcloud/Collabora sind noch nicht bekannt.
+Ursprüngliche Recherche: **2026-10-28**, Ziel-Core erneut geprüft am
+**2026-11-06**. Dieses Register belegt geprüfte Stände, nicht eine dauerhaft
+garantierte Aktualität. Tatsächliche Zielversionen und Verbindungsnachweise
+stehen im [Betriebsrunbook](operations.md).
 
 ## Referenzen
+
+Skill-Einbindung 2026-11-16: sechs offizielle
+[Discourse-Skills](https://github.com/discourse/discourse/tree/97a293bfc64a3f82f2a907aeb2b74abc0063c22d/.skills)
+am Commit `97a293bfc64a3f82f2a907aeb2b74abc0063c22d` vollständig mit neun
+Referenzdateien geprüft und unverändert unter `vendor/discourse-skills/`
+übernommen. [Manifest](../../vendor/discourse-skills/manifest.json) mit
+Originalpfaden und SHA-256; Original-Lizenz und Copyright sind mitgeliefert.
+Die Upstream-Kopien bleiben separat GPL-2.0-or-later lizenziert.
+[OpenCode V2 Config](https://opencode.ai/docs/config) und
+[Skills](https://opencode.ai/docs/skills) am selben Datum abgerufen:
+Root-`opencode.json` registriert eine lokale zusätzliche Skill-Quelle,
+relative Skill-Pfade beziehen sich auf die aktive Location.
+Auswahl, Inhaltskonflikte, Grenzen und Aktualisierung:
+[Integrationsanleitung](discourse-skills.md).
+[AI-AGENTS.md](https://github.com/discourse/discourse/blob/97a293bfc64a3f82f2a907aeb2b74abc0063c22d/AI-AGENTS.md)
+bleibt nur Quellenreferenz und wird nicht als zusätzliche Anweisung geladen.
+Keine Änderung des getesteten Ziel-Core `05445c3bf999c5502ccbe1e13539a15e88d9c9a9`.
+
+Review-Abgleich 2026-11-13: Offizielles Plugin-Skeleton
+[`9c79225314c80e3a5328730c51ff00fa5c7984c8`](https://github.com/discourse/discourse-plugin-skeleton/tree/9c79225314c80e3a5328730c51ff00fa5c7984c8)
+und Core `main` [`a98de08f3e83c1d98276756c818beffd9bfc6596`](https://github.com/discourse/discourse/tree/a98de08f3e83c1d98276756c818beffd9bfc6596)
+gegen Ziel-Core `05445c3bf999c5502ccbe1e13539a15e88d9c9a9` geprüft:
+Das Skeleton verwendet `plugin.rb`, `enabled_site_setting` und dieselben
+Frontend-Lint-Abhängigkeiten wie dieses Projekt. `add_to_serializer` ist in
+beiden Core-Ständen vorhanden; das offizielle `discourse-math` verwendet es
+für `:site`. `api.decorateCookedElement` und `DModal` bleiben im aktuellen Core
+vorhanden. Das `allowlistedgeneric`-Markup stammt dagegen aus Onebox-Templates
+und ist kein stabiler Plugin-API-Vertrag. `register_preloaded_data` existiert im
+aktuellen Core, ist aber am gepinnten Ziel-Core nicht belegt und daher keine
+Kompatibilitätsgrundlage. Dieser Quellenvergleich ersetzt keinen Test mit dem
+aktuellen Core.
+
+Zielwahl-Dialog 2026-11-10: offizielles
+[`radio-group.gjs`](https://github.com/discourse/discourse/blob/05445c3bf999c5502ccbe1e13539a15e88d9c9a9/frontend/discourse/app/form-kit/components/fk/control/radio-group.gjs)
+am gepinnten Ziel-Core und auf aktuellem `main` erneut abgerufen (identisch).
+FormKit bietet native Fieldset-/Radio-
+Semantik; lokale offizielle FormKit-/UI-kit-Guides sowie `download-calendar`
+und `DModal` am selben Stand geprüft. Neue Zielwahl nutzt FormKit und UI-kit,
+keine eigenen Eingabe-/Modalprimitiven.
+
+Nachrichtenprüfung 2026-11-07: offizielle richdocuments-Quellen
+[`v12.0.1/src/document.js`](https://github.com/nextcloud/richdocuments/blob/v12.0.1/src/document.js)
+und [`src/services/postMessage.tsx`](https://github.com/nextcloud/richdocuments/blob/v12.0.1/src/services/postMessage.tsx)
+abgerufen, außerdem beide Dateien auf `stable35` geprüft. Fehlender
+Self-Parent-Guard im installierten Bundle verifiziert; kein offizieller
+passender Fix nachgewiesen. Deshalb ist der neue Guard ausdrücklich eine
+lokale temporäre Korrektur, getrennt vom früheren offiziellen Bind-Backport.
+
+URL-Einfügung 2026-11-07: offizielles
+[`ProsemirrorTextManipulation`](https://github.com/discourse/discourse/blob/05445c3bf999c5502ccbe1e13539a15e88d9c9a9/frontend/discourse/app/static/prosemirror/lib/text-manipulation.ts)
+erneut abgerufen; am Ziel-Core zusätzlich `d-editor.gjs` und
+`textarea-text-manipulation.ts` geprüft. `composer:insert-text` ist der
+gemeinsame native Weg: Rich Text ersetzt mit einem geparsten Block,
+Textarea fügt den Text inklusive Absatzabständen ein. Toolbar-`addText`
+verwendet im Rich-Editor dagegen nur den Inhalt eines Absatzes.
+
+Dialogprüfung 2026-11-07: offizielles FormKit
+[`control/input.gjs`](https://github.com/discourse/discourse/blob/05445c3bf999c5502ccbe1e13539a15e88d9c9a9/frontend/discourse/app/form-kit/components/fk/control/input.gjs)
+am Ziel-SHA und aktuelles `main` abgerufen. `@after` rendert den nativen
+nicht editierbaren Suffix; lokal am Ziel-SHA zusätzlich FormKit-Guide,
+`FKSubmit`, `form.Actions` und Container-CSS für `@format="full"` geprüft.
+Keine neue Formbibliothek, keine Änderungen an Core oder Testbaseline.
+
+Ergänzung 2026-11-06: tatsächlicher Cloudron-Zielstand ist Discourse
+`2026.10.0`, offizieller Core-Commit
+`05445c3bf999c5502ccbe1e13539a15e88d9c9a9`. Quellvergleich mit der bisherigen
+Testbaseline, direkte SHA-256-Prüfung auf Cloudron und Laufzeitnachweise werden
+im [Kompatibilitätsbericht](discourse-2026-10-compatibility.md) geführt.
+Lokaler Testwrapper und CI pinnen diesen Zielcommit. Die folgenden
+Oktober-Angaben bleiben historische Recherche, nicht der aktuelle CI-Pin.
 
 | Quelle | Geprüfter Stand | Verwendung |
 | --- | --- | --- |
@@ -48,6 +119,7 @@ vorschlägt; nicht stillschweigend eine alte Vorlage bevorzugen.
 4. OpenSpec-Updates ebenfalls bewusst versionieren und dann offizielle Integration
    erneuern. Keine eigenen Änderungen an generierten Commands/Skills pflegen.
 
-Die ursprünglichen `guidelines/` wurden gelesen, aber nicht verändert. Ihr
+Die ursprünglichen `guidelines/` wurden beim Harness-Aufbau gelesen und später
+auf Nutzerwunsch lokal entfernt. Ihr
 Vite-/Tailwind- bzw. Django-Referenzstack wird durch das Discourse-Profil ersetzt;
 Prozess, Sicherheit und passende Datei-Validierungsregeln werden übernommen.

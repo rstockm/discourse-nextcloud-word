@@ -48,6 +48,46 @@ ist in den [vier Specs](proposal.md#capabilities) festgelegt, Details in [design
 - [x] 6.2 Funktions-/Sicherheitsmatrix gegen alle vier Specs reviewen und auf der isolierten Baseline ausführen; Ergebnisse für 3 Vorlagen, 6 Uploadformate, Passwort, Kollisionen, Grenzen, Logs, Retry/Cleanup und beide Editoren mit realen Check-Ausgaben dokumentieren.
 - [ ] 6.3 Ersatz verifizieren und alten aktiven Theme-/PHP-/Legacy-Modal-Code gezielt entfernen, keine Nutzerdateien; Plugin ohne Theme/PHP bootet und alle Tests bleiben grün, Legacy-Referenz/Update-Stopp dokumentiert; Diff und unveränderte Guidelines reviewen.
 - [ ] 6.4 Installations-/Konfigurations-, Cutover-, Incident- und Rollback-Runbook erstellen und im Testbetrieb durchspielen; genau ein Schreiber, PHP gesperrt, alte Post-/Share-Links unverändert, Plugin-Deaktivierung löscht nichts und öffnet keinen unsicheren Altweg; Kompatibilitätsmetadaten nur nach Tests setzen.
+- [x] 6.5 Cloudron-Zielstand Discourse 2026.10.0 (05445c3bf999c5502ccbe1e13539a15e88d9c9a9) als Test-/CI-Baseline und Mindestversion übernehmen; Plugin-Assets, Backend-, QUnit-, System-/Geometriechecks und statische Prüfungen darauf ausführen, Ergebnis dokumentieren. Am 2026-11-06 ausdrücklich zur Umsetzung freigegeben; keine Installation auf dem Forum in dieser Einheit.
+
+## 7. Direkte Editoröffnung und robuste Namensvergabe
+
+Planergänzung am 2026-11-06 vom Nutzer bestätigt. Nur Planung in dieser
+Einheit; keine Implementierung oder Serveränderung. Historische erledigte
+Tasks belegen diese neuen Anforderungen nicht. Details in Design 9/10.
+
+- [x] 7.1 Native Office-Route und Passwortweg auf Nextcloud 35.0.2 / Office 12.0.1 prüfen: frische anonyme Sitzung, falsches/richtiges Passwort, Wiederöffnung und parallele Shares. Nach blockierter Direktfortsetzung hat der Nutzer ausdrücklich den kanonischen Passwort-Fallback mit zusätzlichem Datei-Klick akzeptiert. Keine eigene Öffnungsseite oder Passwortumgehung. Nachweis 2026-11-06: frische anonyme Sitzung auf dem direkten Office-Link HTTP 500 ohne Passwortfeld; kanonischer Share-Link HTTP 303 nach `/authenticate/`. Fallback damit bestätigt, Direktfortsetzung bleibt blockiert.
+- [x] 7.2 Direkten dauerhaften Öffnungslink aus vollständig validiertem Einzeldatei-Share ableiten; bestehende OCS-Origin-/Pfad-/Token-/Rechteprüfung nicht aufweichen. Gleicher äußerer Erfolgsvertrag, korrektes Query-Encoding, keine Passwörter oder WOPI-Tokens im Link; Unit-/Requesttests einschließlich fremdem Origin, manipuliertem Token, Upstream-Query und Ordnerantwort bestehen.
+- [x] 7.3 Linkausgabe für neue Vorlagen-/Upload-Ergebnisse in beiden Editoren, letztem Ergebnis, Status und Replay prüfen; keine neuen Shares für Linkwechsel, keine Umschreibung bestehender Ergebnisse/Posts. HTTP-200-Probe nicht als erfolgreichen Editor-/Speichernachweis ausgeben. Nachweis 2026-11-06 (echte Instanz, Backend): DOCX/XLSX/PPTX je `direct_link`, `normalized_name`, `replay_identical`; geschützter Share mit kanonischem Passwort-Fallback; Legacy-Link unverändert. Beide Editoren UI-seitig lokal durch Systemtests belegt; echte Composer-UI-Abnahme bleibt beim Nutzer.
+- [x] 7.4 Serverseitige Namensnormalisierung gemäß Design 10 korrigieren: Unicode-Leerraum vor Steuerzeichenentfernung, Stamm nach Endungsentfernung trimmen, Nur-Endung-Fallback, deterministische Reihenfolge und Idempotenz. Synthetische Matrix für CR/LF/CRLF, Leerzeilen, Tabs, NBSP/U+202F/U+2028/U+2029, ZWSP/BOM/Bidi, Pfadzeichen, `.docx`, doppelte/fremde Endungen, Umlaute/Emoji und 200-Byte-Grenze für alle sechs Formate automatisiert belegen.
+- [x] 7.5 Dateinamensvorschlag aus dem Discourse-Themen- oder Antworttitel ableiten. Fehlende und unsichtbare Titel mit lokalisiertem Standardwert behandeln; lokales Datum und genau eine passende Endung verwenden. Leeres manuelles Pflichtfeld ohne Mutation zurückweisen; Nutzername und Key beim Retry auch über Datumswechsel erhalten. QUnit-/Systemtests für diese Fälle und lesbare Linklabels ergänzen.
+- [x] 7.6 Request-/Recoverytests für normalisierte Namenskollisionen und vor dem Update begonnene Vorgänge ergänzen: UUID-/If-None-Match-Schutz bleibt erhalten, keine Fingerprint-Neuberechnung bestehender Zeilen, keine neuen Keys oder Mutationen zur Umgehung eines kontrollierten Konflikts. Betroffene Wiederanlauffälle im Runbook benennen.
+- [x] 7.7 Echte anonyme Einzeldatei-Isolation mit mindestens zwei synthetischen Geschwisterdateien im selben Zielordner prüfen: normaler Link, direkter Office-Link, manuelle Pfad-/URL-Manipulation, öffentlicher DAV-Zugriff, Editor-Schließen/Zurück. Kein Auflisten/Öffnen fremder Dateien; keine Ordnerfreigabe und kein behaupteter ACL-Schutz durch UI-Verbergen. Nachweis 2026-11-06: `probe-office-isolation.py` mit zwei Geschwisterdateien; kanonischer und direkter Office-Link zeigen nur die Zieldatei, Pfadmanipulation leakt nichts, Token-Tausch 404, öffentliches DAV 401. Editor-Schließen/Zurück nicht separat protokolliert.
+- [ ] 7.8 Gesamtabnahme auf Discourse 2026.10.0 durchführen: lokale Lint-/Typ-/Backend-/QUnit-/System-/Geometriechecks, danach drei Vorlagen und sechs Uploadformate direkt öffnen, bearbeiten, speichern und erneut öffnen; Passwort-Gate und Mobilansicht bestehen. Vorherige Browser-Annahme (automatischer Iframe bei kanonischem Share) korrigieren; nach drei Fehlversuchen stoppen. Verträge/Matrix/Runbook und Rückweg aktualisieren; keine bestehenden Dateien, Links, Secrets oder Produktivkonfigurationen ungefragt migrieren. Stand 2026-11-06: alle lokalen Checks grün (203/28/11). Echte Instanz: drei Vorlagen mit Direktlink und Replay; DOCX öffnen/bearbeiten/speichern inkl. WebDAV-Persistenz; XLSX/PPTX öffnen; alle sechs Uploadformate byte-identisch mit Direktlink und identischem Replay; Passwort-Fallback und Isolation belegt. Offen für Nutzerabnahme: Composer-UI in beiden Editoren, Passwort-Eingabe im Browser, echtes Mobilgerät.
+
+## 8. Professioneller Erstellungsdialog
+
+Am 2026-11-07 ausdrücklich inklusive Deployment freigegeben.
+
+- [x] 8.1 Dialog mit formatbezogenem Titel, editierbarem Stamm/fester Endung, bündigen vollen Feldbreiten, gemeinsamem Aktionsbereich und kompakterem vollständigem Öffentlichkeitshinweis umsetzen; Retry und API-Vertrag erhalten.
+- [x] 8.2 QUnit-/Systemtests für drei Typen, Endung, Retry, Tastatur und Feldgeometrie ergänzen; vollständige lokale Checks und strikte OpenSpec-Validierung ausführen.
+- [x] 8.3 Bisheriges Runtime-Paket sichern, geprüftes Paket auf Cloudron installieren, neu starten und Aktivierung/Healthcheck sowie ausgelieferte UI-Assets prüfen; Deployment und Rückweg dokumentieren.
+
+## 9. Unbeschriftete URLs statt Markdown-Linklabels
+
+Am 2026-11-07 zur Umsetzung, Prüfung und zum Deployment freigegeben.
+
+- [x] 9.1 Gemeinsame URL-Ausgabe ohne Beschreibung auf eigener Zeile für neue Vorlagen und Uploads in beiden Editoren implementieren; Entwurfs-/Retry-Schutz und vorhandene Beiträge/Ergebnisse unverändert lassen.
+- [x] 9.2 Exakte URL-Ausgabe in QUnit und serialisiertem Markdown beider Editoren einschließlich angrenzendem Text prüfen; vollständige Checks und strikte OpenSpec-Validierung erfolgreich ausführen.
+- [x] 9.3 Vorherige Runtime sichern, geprüftes Paket auf Cloudron deployen und neu starten; Healthcheck, Aktivierung und ausgelieferten Formatter prüfen und dokumentieren.
+
+## 10. Nextcloud-Office-Nachrichtenschleife
+
+Am 2026-11-07 ausdrücklich als Fix freigegeben; keine Discourse- oder ACL-Migration.
+
+- [x] 10.1 Begrenzten Parent-Self-Guard auf dem geprüften Nextcloud-Bundle erzeugen; Regression für eigenständigen Tab, echte Elternfenster und Editor-Kommunikation sowie Browser-Gegenprobe auf synthetischem Dokument bestehen.
+- [x] 10.2 Installiertes Bundle erneut hashen und sichern, minimalen Fix atomar ausrollen; keine weiteren Dateien oder Sicherheitsregeln ändern, Integritätsprüfung aktiv lassen.
+- [x] 10.3 Live-Nachrichtenrate/CPU und Öffnen/Bearbeiten/Speichern auf synthetischem DOCX prüfen; Hashes, Messwerte, Update-/Rollback-Grenzen und verbleibende Abnahme im Runbook dokumentieren, OpenSpec strikt und Whitespace prüfen.
 
 ## Workflow follow-up
 
@@ -57,6 +97,89 @@ ist in den [vier Specs](proposal.md#capabilities) festgelegt, Details in [design
 - Archivierung braucht eigene Freigabe. Phase 2 bleibt ein gesonderter zukünftiger Change.
 
 ## Stand der Umsetzung
+
+Freigegebene Fehlerkorrektur 2026-11-06: Nutzer wählte den temporären offiziellen
+Nextcloud-Office-Backport. Exakten Hash und einzelne Fundstelle geprüft,
+Original gesichert, nur `_.bind(Te.onClose)` durch `Te.onClose` ersetzt.
+Anonymer ungeschützter DOCX-Direkteinstieg lädt jetzt den Collabora-Editor;
+Dokumentladeereignis, synthetische Änderung, Speicherbestätigung und Marker
+im anschließenden WebDAV-Download nachgewiesen. Integritätsprüfung meldet
+erwartungsgemäß einen INVALID_HASH, bleibt aber aktiv. Rückweg und Update-
+Hinweise dokumentiert. Noch keine Aktualisierung des laufenden Discourse-
+Plugins, keine vollständige Format-/Passwort-/Isolation-/Mobilmatrix; die
+entsprechenden offenen Tasks bleiben offen.
+
+Weitere Entscheidung/Umsetzung 2026-11-06: Nutzer akzeptiert ausdrücklich den
+Passwort-Fallback. Neue ungeschützte Ergebnisse erhalten lokal einen aus dem
+geprüften Share abgeleiteten dauerhaften Office-Link, geschützte behalten
+ihren kanonischen Share-Link. Strikte OCS-Validierung bleibt erhalten;
+alte verschlüsselte Ergebnisse werden beim Replay/Status unverändert geliefert.
+Aufgabe 7.2 durch Adapter-/Requesttests belegt. Kompletter lokaler Check grün:
+203 Backend-, 28 System-, 11 QUnit-Tests, native Lints, Paketprüfung,
+OpenSpec strikt und Whitespace.
+
+Live-Gate 2026-11-06 geklärt: Ursache war der Nextcloud-Office-Fehler
+`ReferenceError: _ is not defined` (globales `_` in Nextcloud 35 entfernt).
+Der offizielle Einzeilen-Fix aus dem `stable35`-Branch wurde als temporärer
+Backport auf der Testinstanz eingespielt. Danach liefert der ungeschützte
+Direktlink einen echten Editor; DOCX öffnen, bearbeiten, speichern ist mit
+`Action_Save_Resp true` und per WebDAV nachgewiesener Persistenz bestätigt.
+Die Linkumstellung ist auf dem Forum installiert und aktiv. 7.3 und 7.7 sind
+erledigt; 7.1 ist mit dem freigegebenen Passwort-Fallback erledigt. 7.8 bleibt
+offen für die volle Abnahme (sechs Uploadformate, Passwort-Eingabe-UI,
+Mobilansicht). Nextcloud-Integritätswarnung für die geänderte Datei ist
+erwartet und dokumentiert.
+
+Ergänzung 2026-11-06, Abschnitt 7: Namensaufgaben 7.4–7.6 lokal umgesetzt und
+verifiziert. Unicode-Leerraum bleibt als Wortabstand erhalten, Nur-Endung-
+Fallback und Randleerraum korrigiert, Vorschlag berücksichtigt Antworttitel,
+bereinigte passende Endung und lokale Defaults; manuell leere/unsichtbare
+Pflichtwerte starten keine Mutation. Alte Namens-Fingerprints werden nicht
+migriert; geänderte Normalisierung ergibt bei alten Keys kontrollierten 409
+ohne Neuanlage. Nativer Lint für alle betroffenen Dateien und kompletter
+`bash script/check` erfolgreich: 200 Backend-, 28 System-, 11 QUnit-Tests,
+Lint/Typen, Rubocop 40 Dateien, Paketprüfung, OpenSpec 2/2 und Whitespace.
+Noch keine Veröffentlichung oder Installation dieser Namensänderungen.
+
+Aufgabe 7.1 2026-11-06 geklärt und mit freigegebenem Fallback erledigt: Auf der
+tatsächlichen Nextcloud-/Office-Version liefert ein frischer Gastaufruf der
+direkten Office-Route für eine synthetische passwortgeschützte DOCX-Datei
+HTTP 500 ohne Passwort-Eingabefeld. Der kanonische Share-Link leitet dagegen
+mit 303 zur nativen Passwortabfrage. Quellprüfung: DocumentController ist kein
+AuthPublicShareController. Der Nutzer hat ausdrücklich den kanonischen
+Passwort-Fallback mit zusätzlichem Datei-Klick akzeptiert; keine eigene
+Öffnungsseite und keine Passwortumgehung. Geschützte neue Links bleiben auf
+`/s/<token>`. Synthetische geschützte Testdatei/Share bleibt im PoC-Ordner;
+Passwort und Token nur unter git-ignoriertem `.local/` (0600).
+
+Fortsetzung 2026-11-06, Aufgabe 6.4: Cloudron-Backup, Archivinstallation und
+Neustart/Healthcheck erfolgreich. Paketprüfung ergänzt (Vorlagen, keine
+AppleDouble-/xattr-/Legacy-/lokalen Dateien); vollständiger lokaler Check
+grün: 192 Backend-, 26 System-, 7 QUnit-Tests. Erster echter
+Orchestrierungs-Smoke erstellt DOCX-Datei und Share, stoppt aber korrekt bei
+Nextcloud-Rechten `19` statt `3`. Plugin anschließend wieder deaktiviert.
+Aufgabe bleibt offen; keine Legacy-Löschung. Entscheidung zur Share-Föderation
+vor weiterem Live-Test nötig, siehe Betriebsrunbook. Noch kein erfolgreicher
+Composer-/Collabora-Roundtrip, keine Veröffentlichung dieser Änderungen.
+
+Anschließend ausdrückliche Nutzerentscheidung: Föderation öffentlicher Links
+auf Nextcloud deaktivieren. Override `core.shareapi_allow_federation_on_public_shares`
+auf boolean false gesetzt und bestätigt; ausschließlich synthetischen Share
+290 auf Rechte 3 korrigiert. Derselbe DOCX-Key erfolgreich fortgesetzt, XLSX
+und PPTX erfolgreich erstellt; alle drei Replays identisch, Journal 3×completed,
+drei Shares mit Rechten 3. Plugin am Ende deaktiviert, temporäre Credentials
+entfernt. Browser zeigt öffentliche Dateiliste (HTTP 200), aber Editoröffnung
+noch nicht belegt: nach drei Fehlversuchen Testeinheit gestoppt. Aufgabe 6.4
+bleibt offen. Details und Rückweg im Betriebsrunbook.
+
+Ergänzung 2026-11-06, Aufgabe 6.5 abgeschlossen: Mindestversion und Test-/CI-Pin
+sind auf Discourse `2026.10.0` umgestellt. Vollständiger Core-Neubuild und
+`bash script/check` erfolgreich: 192 Backend-Tests, 26 Chromium-Systemtests,
+7 QUnit-Tests, Lint/Typen, Rubocop 40 Dateien, OpenSpec strikt 2/2 und
+Whitespace. Details im
+[Kompatibilitätsbericht](../../../docs/development/discourse-2026-10-compatibility.md).
+Keine Installation oder Aktivierung auf Cloudron, kein Commit/Push dieser
+Änderungen. Die folgenden Angaben bleiben historische Zwischenstände.
 
 Aktuell (2026-10-29): Entwicklungs-MVP für Erstellen und Übertragen steht –
 Composer-Menü/Dialog, nativer Upload-Handler, WebDAV-/OCS-Adapter, Journal mit

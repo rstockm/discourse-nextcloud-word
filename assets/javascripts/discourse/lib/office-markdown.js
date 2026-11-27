@@ -1,4 +1,3 @@
-export function markdownLink(result) {
-  const label = result.file_name.replace(/[\\`*_[\]<>]/g, "\\$&");
-  return `[${label}](${result.url})`;
+export function standaloneOfficeUrl(result) {
+  return `\n\n${result.url}\n\n`;
 }

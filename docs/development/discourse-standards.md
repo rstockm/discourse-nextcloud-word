@@ -5,6 +5,12 @@ Altbestand sei bereits konform. Referenz ist das [Quellenregister](upstream-sour
 
 ## Aktualität und Kompatibilität
 
+- Vor einschlägiger Implementierung oder Review die
+  [offiziellen Discourse-Skills](discourse-skills.md) aufgabenbezogen laden.
+  Mitgelieferte Referenzen bei Bedarf zusätzlich lesen. Ihr gepinnter
+  Quellenstand ist kein Beleg für APIs oder Testhelfer am Ziel-Core.
+  Core-Pfade/Befehle auf unseren isolierten Plugin-Testweg abbilden;
+  Konflikte mit Projektregeln offenlegen, nicht stillschweigend auflösen.
 - Vor jeder relevanten API-/UI-/Tooling-Änderung aktuelle offizielle Developer
   Guides, Skeleton und betroffene Core-Schnittstelle prüfen. Im Change Quelle,
   Prüfdatum und Ziel-Commit/Release dokumentieren; keinen alten Chat als Beleg nutzen.

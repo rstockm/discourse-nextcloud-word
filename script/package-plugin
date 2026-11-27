@@ -13,9 +13,11 @@ mkdir -p "$out"
 target="$out/${name}-${version}.tar.gz"
 
 # Only runtime files; specs, docs and the legacy theme/PHP code stay out.
-tar -czf "$target" \
+COPYFILE_DISABLE=1 tar -czf "$target" \
+  --no-xattrs \
   --exclude='*.DS_Store' \
-  -C "$ROOT" plugin.rb lib app config assets db
+  -C "$ROOT" plugin.rb LICENSE lib app config assets db \
+  templates/template.docx templates/template.xlsx templates/template.pptx
 
 printf '%s\n' "$target"
 printf 'sha256 %s\n' "$(shasum -a 256 "$target" | cut -d' ' -f1)"

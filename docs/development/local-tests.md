@@ -6,7 +6,12 @@ Diese Datei beschreibt ausschließlich synthetische Tests, kein Produktionssetup
 ## Abhängigkeiten und Isolation
 
 - Core unter `.local/discourse`, exakt Commit
-  `adf7244270b88a5485b32c7e815217e35c68b4e4` (detached HEAD).
+  `05445c3bf999c5502ccbe1e13539a15e88d9c9a9` (Discourse 2026.10.0,
+  detached HEAD; entspricht seit 2026-11-06 der Cloudron-Testinstanz).
+  Frühere Ergebnisse vom Oktober beziehen sich auf
+  `adf7244270b88a5485b32c7e815217e35c68b4e4`; der SHA bleibt für den Rückweg
+  im lokalen Git erhalten. Der Wechsel erfolgte nur bei sauberem Core-Worktree;
+  Datenbank, Konfiguration und synthetische Fixtures wurden nicht gelöscht.
 - Homebrew Ruby 3.4.12, PostgreSQL 17.11 und Redis 8.10.3 installiert.
   libvips 8.18.7 und die nativen Core-Gems sind ebenfalls installiert.
 - Bundler 4.0.23 unter `.local/gems`, Core-Gems unter `.local/bundle`.

@@ -31,8 +31,7 @@ module ::DiscourseNextcloudOffice
     end
 
     # Used by recovery before any repeated share creation, never auto-deletes.
-    def find(path, password_required:)
-      response =
+    def find(path, password_required:)      response =
         @client.get(
           ENDPOINT,
           query: {
@@ -88,7 +87,21 @@ module ::DiscourseNextcloudOffice
         raise NextcloudError.new(:share_password_mismatch)
       end
       validate_url!(share["url"], share["token"])
-      { id: share["id"].to_s, url: share["url"], has_password: has_password }
+      {
+        id: share["id"].to_s,
+        url: has_password ? share["url"] : public_share_url(share["token"]),
+        has_password: has_password,
+      }
+    end
+
+    # The canonical share page carries the OpenGraph data Discourse needs for a
+    # preview and still opens the editor automatically. The richdocuments editor
+    # page does neither, so no direct editor link is generated any more.
+    def public_share_url(token)
+      uri = @origin.dup
+      uri.path = "/s/#{token}"
+      uri.query = nil
+      uri.to_s
     end
 
     def validate_url!(url, token)

@@ -21,6 +21,20 @@ module OfficeNextcloudHelpers
           { status: 201, headers: { "ETag" => '"synthetic-etag"' } }
         end
       end
+    stub_request(:head, dav).to_return do |request|
+      path = URI::DEFAULT_PARSER.unescape(request.uri.path.delete_prefix(dav_root))
+      if @office_files.key?(path)
+        {
+          status: 200,
+          headers: {
+            "ETag" => '"synthetic-etag"',
+            "Content-Length" => @office_files[path].bytesize.to_s,
+          },
+        }
+      else
+        { status: 404 }
+      end
+    end
     stub_request(:get, dav).to_return do |request|
       path = URI::DEFAULT_PARSER.unescape(request.uri.path.delete_prefix(dav_root))
       if @office_files.key?(path)
@@ -30,8 +44,33 @@ module OfficeNextcloudHelpers
       end
     end
     stub_request(:get, ocs).to_return do |request|
-      path = URI.decode_www_form(request.uri.query).to_h.fetch("path")
-      { status: 200, body: office_ocs_envelope(@office_shares.fetch(path, [])) }
+      parameters = URI.decode_www_form(request.uri.query).to_h
+      shares =
+        if parameters.key?("path")
+          @office_shares.fetch(parameters["path"], [])
+        else
+          @office_shares.values.flatten
+        end
+      { status: 200, body: office_ocs_envelope(shares) }
+    end
+    stub_request(
+      :delete,
+      %r{\Ahttps://cloud\.example\.com/ocs/v2\.php/apps/files_sharing/api/v1/shares/\d+},
+    ).to_return do |request|
+      share_id = request.uri.path.split("/").last
+      @office_shares.each_value { |shares| shares.reject! { |share| share["id"] == share_id } }
+      { status: 200, body: office_ocs_envelope({}) }
+    end
+    stub_request(:delete, dav).to_return do |request|
+      path = URI::DEFAULT_PARSER.unescape(request.uri.path.delete_prefix(dav_root))
+      if !@office_files.key?(path)
+        { status: 404 }
+      elsif request.headers["If-Match"] && request.headers["If-Match"] != '"synthetic-etag"'
+        { status: 412 }
+      else
+        @office_files.delete(path)
+        { status: 204 }
+      end
     end
     stub_request(:post, ocs).to_return do |request|
       if @office_share_failures.positive?

@@ -59,6 +59,9 @@ step "Whitespace"
 # docs state explicitly instead of implying a content review.
 run "git diff --check" git diff --check
 
+step "Runtime archive"
+run "runtime archive" bash script/test-package-plugin
+
 if [[ $fast -eq 1 ]]; then
   printf '\nFast checks finished.\n'
   exit 0

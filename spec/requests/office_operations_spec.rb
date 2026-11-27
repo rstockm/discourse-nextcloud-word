@@ -26,6 +26,68 @@ RSpec.describe "Office document operations" do
          as: :json
   end
 
+  context "when cloud actions are restricted to category moderators and admins" do
+    fab!(:admin)
+    fab!(:category)
+    fab!(:group)
+    fab!(:topic) { Fabricate(:topic, category:) }
+    fab!(:second_topic) { Fabricate(:topic, category:) }
+
+    before do
+      SiteSetting.enable_category_group_moderation = true
+      SiteSetting.nextcloud_office_category_moderators_only = true
+      Fabricate(:category_moderation_group, category:, group:)
+      group.add(user)
+    end
+
+    it "checks the saved topic for the availability hint and the actual request" do
+      get "/nextcloud-office/composer-access.json", params: { topic_id: topic.id }
+      expect(response.parsed_body).to eq("allowed" => true)
+
+      create_document(category_id: category.id)
+      expect(response.status).to eq(403)
+      expect(response.parsed_body["error_code"]).to eq("cloud_action_not_allowed")
+      expect(a_request(:any, %r{\Ahttps://cloud\.example\.com/})).not_to have_been_made
+    end
+
+    it "does not replay a transfer for another topic or after category moderation is revoked" do
+      create_document(topic_id: topic.id)
+      expect(response.status).to eq(200)
+      result = response.parsed_body
+
+      create_document(topic_id: topic.id)
+      expect(response.parsed_body).to eq(result)
+
+      create_document(topic_id: second_topic.id)
+      expect(response.status).to eq(409)
+
+      group.remove(user)
+      create_document(topic_id: topic.id)
+      expect(response.status).to eq(403)
+      expect(@office_files.size).to eq(1)
+      expect(@office_share_id).to eq(1)
+    end
+
+    it "allows an admin without a moderation group to use the multipart route only with a topic" do
+      sign_in(admin)
+      params = {
+        file_name: "Plan.docx",
+        file_type: "docx",
+        operation_key: "admin-multipart",
+      }
+      path = "/nextcloud-office/transfers.json"
+      file = office_fixture_path("upload.docx")
+
+      post path, params: params.merge(file: Rack::Test::UploadedFile.new(file))
+      expect(response.status).to eq(403)
+      expect(@office_files).to be_empty
+
+      post path, params: params.merge(file: Rack::Test::UploadedFile.new(file), topic_id: topic.id)
+      expect(response.status).to eq(200)
+      expect(@office_files.size).to eq(1)
+    end
+  end
+
   it "creates all three templates and returns the display name with editable links" do
     %w[docx xlsx pptx].each do |format|
       create_document(
@@ -37,7 +99,9 @@ RSpec.describe "Office document operations" do
       body = response.parsed_body
       expect(body["success"]).to eq(true)
       expect(body["file_name"]).to eq("Plan.#{format}")
-      expect(body["url"]).to start_with("https://cloud.example.com/s/")
+      expect(body["url"]).to start_with(
+        "https://cloud.example.com/s/",
+      )
       expect(response.headers["Cache-Control"]).to include("no-store")
     end
     expect(@office_files.keys.grep(/-Plan\.(docx|xlsx|pptx)\z/).size).to eq(3)
@@ -65,12 +129,13 @@ RSpec.describe "Office document operations" do
 
   it "keeps same-named parallel uploads distinct instead of overwriting" do
     %w[first second].each do |key|
-      post "/nextcloud-office/transfers.json", params: {
-        file: Rack::Test::UploadedFile.new(office_fixture_path("upload.docx")),
-        file_name: "Same.docx",
-        file_type: "docx",
-        operation_key: key,
-      }
+      post "/nextcloud-office/transfers.json",
+           params: {
+             file: Rack::Test::UploadedFile.new(office_fixture_path("upload.docx")),
+             file_name: "Same.docx",
+             file_type: "docx",
+             operation_key: key,
+           }
       expect(response.status).to eq(200)
     end
 
@@ -91,6 +156,46 @@ RSpec.describe "Office document operations" do
     expect(response.parsed_body["error_code"]).to eq("operation_conflict")
   end
 
+  it "keeps normalized name collisions distinct and replays the same normalized request" do
+    create_document(file_name: "Projekt\n\nPlan.docx", operation_key: "name-first")
+    expect(response.status).to eq(200)
+    first = response.parsed_body
+    expect(first["file_name"]).to eq("Projekt Plan.docx")
+
+    create_document(file_name: "Projekt\u00A0Plan .docx", operation_key: "name-second")
+    expect(response.status).to eq(200)
+    expect(response.parsed_body["file_name"]).to eq(first["file_name"])
+    expect(response.parsed_body["url"]).not_to eq(first["url"])
+    expect(@office_files.keys.grep(/-Projekt Plan\.docx\z/).size).to eq(2)
+
+    create_document(file_name: "Projekt\tPlan.docx", operation_key: "name-first")
+    expect(response.parsed_body).to eq(first)
+    expect(@office_files.size).to eq(2)
+    expect(@office_share_id).to eq(2)
+  end
+
+  it "preserves old claims when changed name normalization causes a fingerprint conflict" do
+    %w[completed unknown].each do |state|
+      key = "old-name-#{state}"
+      create_document(file_name: "ProjektPlan.docx", operation_key: key)
+      expect(response.status).to eq(200)
+      original = response.parsed_body
+      operation = DiscourseNextcloudOffice::Operation.find_by!(operation_key: key)
+      operation.update!(state: state)
+      before = operation.attributes
+
+      create_document(file_name: "Projekt\n\nPlan.docx", operation_key: key)
+
+      expect(response.status).to eq(409)
+      expect(response.parsed_body["error_code"]).to eq("operation_conflict")
+      expect(operation.reload.attributes).to eq(before)
+      expect(operation.result).to eq(original) if state == "completed"
+    end
+    expect(@office_files.size).to eq(2)
+    expect(@office_share_id).to eq(2)
+    expect(a_request(:delete, /.*/)).not_to have_been_made
+  end
+
   it "returns results only to the operation owner" do
     create_document
     original = response.parsed_body
@@ -102,6 +207,34 @@ RSpec.describe "Office document operations" do
     get "/nextcloud-office/operations/op-1.json"
     expect(response.status).to eq(404)
     expect(response.body).not_to include(original["url"])
+  end
+
+  it "retains the saved canonical URL when replaying an operation from before direct opening" do
+    create_document
+    operation = DiscourseNextcloudOffice::Operation.last
+    old_result = response.parsed_body.merge("url" => "https://cloud.example.com/s/OldStoredToken")
+    operation.update!(
+      encrypted_result:
+        DiscourseNextcloudOffice::Operation.encryptor.encrypt_and_sign(
+          old_result,
+          purpose: "office-result",
+        ),
+    )
+
+    @office_files[operation.target_path] = "Collaborative edits to a legacy result"
+    before_replay = operation.attributes
+
+    create_document
+    expect(response.parsed_body).to eq(old_result)
+    expect(operation.reload.attributes).to eq(before_replay)
+    expect(operation.content_verified_at).to be_nil
+    expect(@office_files.fetch(operation.target_path)).to eq(
+      "Collaborative edits to a legacy result",
+    )
+    get "/nextcloud-office/operations/op-1.json"
+    expect(response.parsed_body).to eq(old_result)
+    expect(@office_files.size).to eq(1)
+    expect(@office_share_id).to eq(1)
   end
 
   it "recovers a PUT committed before its response was lost" do
@@ -168,12 +301,19 @@ RSpec.describe "Office document operations" do
     stub_request(:post, %r{/ocs/v2.php/apps/files_sharing/api/v1/shares}).to_return do |request|
       calls += 1
       fields = URI.decode_www_form(request.body).to_h
-      @office_shares[fields.fetch("path")] = [{
-        "id" => "42", "path" => fields.fetch("path"), "uid_owner" => "office-service",
-        "item_type" => "file", "share_type" => 3, "permissions" => 3,
-        "password" => "redacted", "token" => "RecoveredToken",
-        "url" => "https://cloud.example.com/s/RecoveredToken",
-      }]
+      @office_shares[fields.fetch("path")] = [
+        {
+          "id" => "42",
+          "path" => fields.fetch("path"),
+          "uid_owner" => "office-service",
+          "item_type" => "file",
+          "share_type" => 3,
+          "permissions" => 3,
+          "password" => "redacted",
+          "token" => "RecoveredToken",
+          "url" => "https://cloud.example.com/s/RecoveredToken",
+        },
+      ]
       raise Net::ReadTimeout, "synthetic lost share response"
     end
     create_document(share_password: "synthetic-password")

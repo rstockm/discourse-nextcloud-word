@@ -2,6 +2,10 @@ plugins:
   nextcloud_office_enabled:
     default: false
     client: true
+  nextcloud_office_category_moderators_only:
+    default: false
+    client: true
+    validator: "DiscourseNextcloudOffice::CategoryModeratorsOnlyValidator"
   nextcloud_office_base_url:
     default: ""
   nextcloud_office_username:

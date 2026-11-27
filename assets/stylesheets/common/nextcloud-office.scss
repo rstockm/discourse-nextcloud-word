@@ -1,0 +1,42 @@
+.nextcloud-office-document {
+  .d-modal__container {
+    width: 38em;
+    max-width: 100%;
+  }
+
+  &__notice {
+    color: var(--primary-high);
+    font-size: var(--font-down-1);
+    margin: 0 0 var(--space-5);
+  }
+
+  &__form {
+    align-items: stretch;
+
+    .form-kit__field,
+    .form-kit__control-input-wrapper {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .form-kit__control-input {
+      flex: 1;
+      width: 100%;
+    }
+
+    .form-kit__after-input {
+      flex-shrink: 0;
+    }
+
+    .form-kit__actions {
+      flex-wrap: wrap;
+
+      .btn {
+        flex: 1 1 auto;
+        max-width: 100%;
+        min-width: 0;
+        white-space: normal;
+      }
+    }
+  }
+}

@@ -7,9 +7,11 @@ module ::DiscourseNextcloudOffice
     OPERATION_KEY_PATTERN = /\A[A-Za-z0-9_-]{1,128}\z/
     MAX_SHARE_PASSWORD_BYTES = 256
 
-    def initialize(params)
+    def initialize(params, allowed_keys = [])
       @params = params
-      allowed = %w[file file_name file_type operation_key share_password controller action format]
+      allowed =
+        %w[file file_name file_type operation_key share_password controller action format] +
+          allowed_keys
       raise invalid_parameters if (params.keys.map(&:to_s) - allowed).any?
     end
 

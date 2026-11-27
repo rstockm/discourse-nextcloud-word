@@ -1,0 +1,93 @@
+{
+  "repository": "https://github.com/discourse/discourse",
+  "commit": "97a293bfc64a3f82f2a907aeb2b74abc0063c22d",
+  "reviewed_on": "2026-11-16",
+  "license": "GPL-2.0-or-later",
+  "files": [
+    {
+      "path": "skills/discourse-frontend-conventions/SKILL.md",
+      "upstream_path": ".skills/discourse-frontend-conventions/SKILL.md",
+      "sha256": "99ef0cead77e6736e6bbb05577cbafb8654210585ebff709f87c9254f6589b34"
+    },
+    {
+      "path": "skills/discourse-migration/SKILL.md",
+      "upstream_path": ".skills/discourse-migration/SKILL.md",
+      "sha256": "8d99e6b8d741cbc832a021d9016da164a0183bdcb7996453b867f43bf4eec784"
+    },
+    {
+      "path": "skills/discourse-site-settings/SKILL.md",
+      "upstream_path": ".skills/discourse-site-settings/SKILL.md",
+      "sha256": "c863f026362bf4943c95fd763f51ed3a964424e4f6a7228d8674514d80a782e1"
+    },
+    {
+      "path": "skills/discourse-writing-html-css/SKILL.md",
+      "upstream_path": ".skills/discourse-writing-html-css/SKILL.md",
+      "sha256": "e98523476fd42315bf3d7b465eb5fbf6df520f022ca9959ff70d45d5eb1f1409"
+    },
+    {
+      "path": "skills/discourse-writing-html-css/references/accessibility.md",
+      "upstream_path": ".skills/discourse-writing-html-css/references/accessibility.md",
+      "sha256": "d5cd2da951f823039e826bb9aea87c27de62d5dbfd38f290a8254e30c9f8f875"
+    },
+    {
+      "path": "skills/discourse-writing-html-css/references/color-and-theming.md",
+      "upstream_path": ".skills/discourse-writing-html-css/references/color-and-theming.md",
+      "sha256": "aca5f0129562d66447d314be91e33451fbd9eef98c46b37814e21b10d41118e0"
+    },
+    {
+      "path": "skills/discourse-writing-html-css/references/css-authoring.md",
+      "upstream_path": ".skills/discourse-writing-html-css/references/css-authoring.md",
+      "sha256": "7033f2cd18972895bd280f9da7b03a6d5d482f197f064f7f7c85ed41acb9e79f"
+    },
+    {
+      "path": "skills/discourse-writing-html-css/references/css-repair.md",
+      "upstream_path": ".skills/discourse-writing-html-css/references/css-repair.md",
+      "sha256": "1420da99b191c00ad9cb03358b716cb4219a1db6807fb549e22cc3771b2c66b8"
+    },
+    {
+      "path": "skills/discourse-writing-html-css/references/layout-and-responsive.md",
+      "upstream_path": ".skills/discourse-writing-html-css/references/layout-and-responsive.md",
+      "sha256": "39dd6eefa29e1ec8a98c4565511069376044076673cee59e8177a2d4772e9702"
+    },
+    {
+      "path": "skills/discourse-writing-js-tests/SKILL.md",
+      "upstream_path": ".skills/discourse-writing-js-tests/SKILL.md",
+      "sha256": "b8399042b76ebeddc6502545e764c81e52a606a32e6c46c7ffd198b88e453b3e"
+    },
+    {
+      "path": "skills/discourse-writing-rspec-tests/SKILL.md",
+      "upstream_path": ".skills/discourse-writing-rspec-tests/SKILL.md",
+      "sha256": "0654440e5a520429e21e86a741d508c26fe60068501487139bf1d971e2dd0cb1"
+    },
+    {
+      "path": "skills/discourse-writing-rspec-tests/references/request-specs.md",
+      "upstream_path": ".skills/discourse-writing-rspec-tests/references/request-specs.md",
+      "sha256": "31c6df4f6c2328784514fb622eeb870ef588fcaf57ee4d5a7b2d490498a08eca"
+    },
+    {
+      "path": "skills/discourse-writing-rspec-tests/references/system-tests.md",
+      "upstream_path": ".skills/discourse-writing-rspec-tests/references/system-tests.md",
+      "sha256": "3adaa3939e921ace644e1183664554aaa93ccf9471217821a2970561a066abd1"
+    },
+    {
+      "path": "skills/discourse-writing-rspec-tests/references/theme-tests.md",
+      "upstream_path": ".skills/discourse-writing-rspec-tests/references/theme-tests.md",
+      "sha256": "1944bbf1e823a3ecfdd5d664f91b25cb3550534d5bf2b27fc429399373d5beda"
+    },
+    {
+      "path": "skills/discourse-writing-rspec-tests/references/tracking-helpers.md",
+      "upstream_path": ".skills/discourse-writing-rspec-tests/references/tracking-helpers.md",
+      "sha256": "c119398e88e515a124cf556f1097064051867396b7cc5eb206233b31a1735919"
+    },
+    {
+      "path": "LICENSE.txt",
+      "upstream_path": "LICENSE.txt",
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    {
+      "path": "COPYRIGHT.md",
+      "upstream_path": "COPYRIGHT.md",
+      "sha256": "72aef96034240c4ad5de7ee98fd703e402771983b635f40e430a5a372dbe4c81"
+    }
+  ]
+}

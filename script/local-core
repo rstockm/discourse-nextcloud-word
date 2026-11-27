@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CORE="$ROOT/.local/discourse"
-EXPECTED_CORE="adf7244270b88a5485b32c7e815217e35c68b4e4"
+EXPECTED_CORE="05445c3bf999c5502ccbe1e13539a15e88d9c9a9"
 
 if [[ $# -eq 0 ]]; then
   echo "Usage: bash script/local-core <core command> [arguments...]" >&2

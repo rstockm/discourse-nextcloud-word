@@ -14,6 +14,15 @@ const CLIENT_ERROR_CODES = [
   "invalid_file_name",
   "invalid_share_password",
   "not_configured",
+  "cloud_action_not_allowed",
+  "reference_changed",
+  "post_changed",
+  "promotion_conflict",
+  "promotion_not_available",
+  "collaboration_not_available",
+  "share_download_unavailable",
+  "collaboration_conflict",
+  "restore_failed",
 ];
 
 export function officeErrorMessage(

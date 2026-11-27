@@ -4,10 +4,13 @@ RSpec.describe DiscourseNextcloudOffice do
   let(:canary_password) { "canary-app-password-9f2a" }
 
   describe "site settings" do
-    it "exposes only the enabled flag to clients" do
+    it "exposes the feature and category policy flags but no connection settings" do
       exposed = SiteSetting.client_settings.map(&:to_s)
 
-      expect(exposed).to include("nextcloud_office_enabled")
+      expect(exposed).to include(
+        "nextcloud_office_enabled",
+        "nextcloud_office_category_moderators_only",
+      )
       expect(exposed).not_to include(
         "nextcloud_office_app_password",
         "nextcloud_office_base_url",

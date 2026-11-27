@@ -90,6 +90,24 @@ module ::DiscourseNextcloudOffice
       end
     end
 
+    def download_public_share(token, max_bytes:, &block)
+      unless OfficeUrl::TOKEN_PATTERN.match?(token.to_s)
+        raise NextcloudError.new(:invalid_request_path)
+      end
+
+      path = "/s/#{token}/download"
+      target = "/public.php/dav/files/#{token}"
+      response = stream_public_file(path, max_bytes: max_bytes, &block)
+      if response.redirect?
+        raise NextcloudError.new(:share_download_unavailable) unless public_share_redirect?(response, target)
+        response = stream_public_file(target, max_bytes: max_bytes, &block)
+      end
+      if response.status != 200
+        raise NextcloudError.new(:share_download_unavailable)
+      end
+      response.header("content-disposition")
+    end
+
     def post(path, body: nil, query: {}, headers: {})
       perform(Net::HTTP::Post, path, body: body, query: query, headers: headers)
     end
@@ -113,6 +131,26 @@ module ::DiscourseNextcloudOffice
     end
 
     private
+
+    def public_share_redirect?(response, target)
+      [302, 303].include?(response.status) &&
+        [target, url_for(target)].include?(response.header("location"))
+    end
+
+    def stream_public_file(path, max_bytes:)
+      uri = resolved_uri(path)
+      transmit(uri, Net::HTTP::Get.new(uri)) do |raw|
+        status = raw.code.to_i
+        limit = status == 200 ? max_bytes : @max_response_bytes
+        bytes = 0
+        raw.read_body do |chunk|
+          bytes += chunk.bytesize
+          raise NextcloudError.new(:share_download_unavailable) if bytes > limit
+          yield chunk if status == 200
+        end
+        Response.new(status: status, headers: normalized_headers(raw))
+      end
+    end
 
     def parse_base_uri(base_url)
       uri = URI.parse(base_url.to_s)

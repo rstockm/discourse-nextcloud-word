@@ -19,6 +19,10 @@ RSpec.describe DiscourseNextcloudOffice::Shares do
   let(:adapter) { described_class.new(configuration, client: client) }
   let(:path) { "/Discourse/unique-Plan.docx" }
   let(:endpoint) { "https://cloud.example.com#{described_class::ENDPOINT}" }
+  let(:office_url) { "https://cloud.example.com/s/SyntheticToken123" }
+  let(:direct_url) do
+    "https://cloud.example.com/index.php/apps/richdocuments/public?shareToken=SyntheticToken123"
+  end
   let(:share) do
     {
       id: "42",
@@ -47,7 +51,7 @@ RSpec.describe DiscourseNextcloudOffice::Shares do
   it "creates an editable public file share using JSON and fixed permissions" do
     stub = stub_creation(envelope(share))
     result = adapter.create!(path)
-    expect(result).to eq(id: "42", url: share["url"], has_password: false)
+    expect(result).to eq(id: "42", url: office_url, has_password: false)
     expect(stub).to have_been_requested.once
     expect(
       a_request(:post, endpoint).with(
@@ -72,6 +76,7 @@ RSpec.describe DiscourseNextcloudOffice::Shares do
     stub_creation(envelope(protected_share))
     result = adapter.create!(path, password: "canary-share-password")
     expect(result[:has_password]).to eq(true)
+    expect(result[:url]).to eq(protected_share["url"])
     expect(
       a_request(:post, endpoint).with(
         query: {
@@ -106,6 +111,7 @@ RSpec.describe DiscourseNextcloudOffice::Shares do
       { "path" => "/someone-else.docx" },
       { "uid_owner" => "other" },
       { "share_type" => 0 },
+      { "permissions" => 19 },
       { "permissions" => 31 },
       { "item_type" => "folder" },
       { "id" => nil },
@@ -141,7 +147,7 @@ RSpec.describe DiscourseNextcloudOffice::Shares do
     stub_creation(
       envelope(share.merge("url" => "https://cloud.example.com/index.php/s/SyntheticToken123")),
     )
-    expect(adapter.create!(path)[:id]).to eq("42")
+    expect(adapter.create!(path)).to eq(id: "42", url: office_url, has_password: false)
   end
 
   it "rejects HTTP failures, malformed JSON and XML instead of falling back" do
@@ -167,7 +173,7 @@ RSpec.describe DiscourseNextcloudOffice::Shares do
     ).to_return(body: envelope([share]))
     expect(adapter.find(path, password_required: false)).to eq(
       id: "42",
-      url: share["url"],
+      url: office_url,
       has_password: false,
     )
     expect(a_request(:post, /.*/)).not_to have_been_made
@@ -197,5 +203,39 @@ RSpec.describe DiscourseNextcloudOffice::Shares do
         )
       end
     expect((logger.infos + logger.warnings + logger.errors).join).not_to include("canary")
+  end
+
+  it "rejects malformed tokens and direct Office URLs supplied by the upstream" do
+    [nil, [], "token&redirect=attacker", "token%2Fother", "token/other", "a" * 33].each do |token|
+      stub_creation(envelope(share.merge("token" => token)))
+      expect { adapter.create!(path) }.to raise_error(
+        DiscourseNextcloudOffice::NextcloudError,
+        "invalid_share_url",
+      )
+    end
+    stub_creation(envelope(share.merge("url" => direct_url)))
+    expect { adapter.create!(path) }.to raise_error(
+      DiscourseNextcloudOffice::NextcloudError,
+      "invalid_share_url",
+    )
+  end
+
+  it "keeps the configured HTTPS port when deriving the Office link" do
+    SiteSetting.nextcloud_office_enabled = true
+    configuration =
+      DiscourseNextcloudOffice::Configuration.new(
+        base_url: "https://cloud.example.com:8443",
+        username: "office-service",
+        app_password: "synthetic-password",
+        folder: "Discourse",
+      )
+    adapter = described_class.new(configuration)
+    endpoint = "https://cloud.example.com:8443#{described_class::ENDPOINT}"
+    stub_request(:post, endpoint).with(query: { format: "json" }).to_return(
+      body: envelope(share.merge("url" => "https://cloud.example.com:8443/s/SyntheticToken123")),
+    )
+    expect(adapter.create!(path)[:url]).to eq(
+      "https://cloud.example.com:8443/s/SyntheticToken123",
+    )
   end
 end

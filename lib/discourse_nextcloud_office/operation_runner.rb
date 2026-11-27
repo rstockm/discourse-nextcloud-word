@@ -13,9 +13,9 @@ module ::DiscourseNextcloudOffice
       @shares = Shares.new(configuration, client: @client)
     end
 
-    def run(user:, payload:, source:)
+    def run(user:, payload:, source:, verify_content: false, target: nil)
       digest = Digest::SHA256.file(source.path).hexdigest
-      fingerprint = Operation.fingerprint(payload, digest: digest)
+      fingerprint = Operation.fingerprint(payload, digest: digest, target: target)
       lock = "office-operation:#{user.id}:#{Digest::SHA256.hexdigest(payload.operation_key)}"
 
       Timeout.timeout(MAX_SECONDS) do
@@ -27,13 +27,17 @@ module ::DiscourseNextcloudOffice
               fingerprint: fingerprint,
               target_path: @webdav.allocate_path(payload.file_name),
             )
-          return operation.result if operation.state == "completed"
+          if operation.state == "completed"
+            verify_content!(operation, digest) if verify_content
+            return operation.result
+          end
           if operation.state == "failed"
             raise RequestError.new(:operation_failed, status: :conflict)
           end
 
           recover_file!(operation, digest) if operation.state == "unknown"
           create_file!(operation, source) if operation.state == "pending"
+          verify_content!(operation, digest) if verify_content
           password = payload.respond_to?(:share_password) ? payload.share_password : nil
           share = @shares.find(operation.target_path, password_required: password.present?)
           share ||= @shares.create!(operation.target_path, password: password)
@@ -49,6 +53,15 @@ module ::DiscourseNextcloudOffice
     end
 
     private
+
+    def verify_content!(operation, digest)
+      return if operation.content_verified_at
+      proof = @webdav.checksum(operation.target_path)
+      unless proof && ActiveSupport::SecurityUtils.secure_compare(proof.fetch(:digest), digest)
+        raise NextcloudError.new(:file_verification_failed)
+      end
+      operation.update!(content_verified_at: Time.current)
+    end
 
     def create_file!(operation, source)
       # The uncertainty marker must survive a crash before/after the PUT.

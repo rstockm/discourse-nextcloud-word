@@ -42,6 +42,31 @@ RSpec.describe "Nextcloud Office secret hygiene" do
     expect_no_canary(response.body)
   end
 
+  it "exposes only a validated origin through site data" do
+    SiteSetting.nextcloud_office_base_url = "https://CLOUD.example.com:444/"
+    get "/site.json"
+    expect(response.status).to eq(200)
+    expect(response.parsed_body["nextcloud_office_origin"]).to eq("https://cloud.example.com:444")
+    expect_no_canary(response.body)
+  end
+
+  it "never exposes invalid URLs, including embedded credentials, to clients" do
+    [
+      "https://canary-user:canary-password@cloud.example.com",
+      "https://cloud.example.com/canary-path",
+      "https://cloud.example.com/?secret=canary-query",
+      "https://cloud.example.com/#canary-fragment",
+    ].each do |url|
+      SiteSetting.nextcloud_office_base_url = url
+      get "/site.json"
+      expect(response.status).to eq(200)
+      expect(response.parsed_body["nextcloud_office_origin"]).to be_nil
+      expect(response.body).not_to include("canary-user", "canary-password", "canary-path", "canary-query", "canary-fragment")
+      get "/site/settings.json"
+      expect(response.body).not_to include("nextcloud_office_base_url", "canary-user", "canary-password")
+    end
+  end
+
   it "keeps credentials out of HTML page preloads" do
     get "/latest"
 

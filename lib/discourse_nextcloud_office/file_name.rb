@@ -9,7 +9,7 @@ module ::DiscourseNextcloudOffice
     MAX_BYTES = 200
     DEFAULT = "Document"
 
-    INVALID_CHARACTERS = /[<>:"\/\\|?*]/
+    INVALID_CHARACTERS = %r{[<>:"/\\|?*]}
     CONTROL_AND_DIRECTIONAL = /[[:cntrl:]\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/
 
     def self.normalize(value, format:)
@@ -28,13 +28,17 @@ module ::DiscourseNextcloudOffice
       raise invalid_name if !name.valid_encoding?
 
       name = name.unicode_normalize(:nfc)
+      # Preserve word boundaries before removing control characters such as LF/tab.
+      name = name.gsub(/[[:space:]]+/, " ")
       name = name.gsub(CONTROL_AND_DIRECTIONAL, "").gsub(INVALID_CHARACTERS, "")
-      name = name.gsub(/\s+/, " ").strip
-      name = name.sub(/\A\.+/, "").sub(/\.+\z/, "")
+      name = name.gsub(/ +/, " ").strip.sub(/[. ]+\z/, "")
       name = remove_matching_extensions(name)
+      name = trim_stem(name)
       raise extension_mismatch if contains_foreign_office_extension?(name)
 
       name = truncate(name, MAX_BYTES - @format.bytesize - 1)
+      name = trim_stem(remove_matching_extensions(name))
+      raise extension_mismatch if contains_foreign_office_extension?(name)
       name = DEFAULT if name.empty?
 
       "#{name}.#{@format}"
@@ -51,7 +55,11 @@ module ::DiscourseNextcloudOffice
     end
 
     def remove_matching_extensions(name)
-      name.sub(/(?:\.#{Regexp.escape(@format)})+\z/i, "")
+      name.sub(/(?: *\.#{Regexp.escape(@format)})+\z/i, "")
+    end
+
+    def trim_stem(name)
+      name.sub(/\A[. ]+/, "").sub(/[. ]+\z/, "")
     end
 
     def contains_foreign_office_extension?(name)
